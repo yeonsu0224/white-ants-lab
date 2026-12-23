@@ -1,0 +1,432 @@
+/* 글꼴 파일은 배포 조건에 따라 변환하지 않고 원본 그대로 쓴다 */
+@font-face {
+  font-family: 'KimJwajin';
+  src: url('/fonts/GeneralKimJwajinOTF_Regular.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'KimJwajin';
+  src: url('/fonts/GeneralKimJwajinOTF_Bold.otf') format('opentype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #1c1a17;
+  --text: #2a2621;
+  --muted: #6b6255;
+  --seal: #9e2b20;
+  --wash: rgba(28, 26, 23, 0.07);
+  --font-brush: 'KimJwajin', serif;
+  --font-body: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+
+/* 한지 배경. iOS에서도 고정되도록 별도 레이어에 그린다 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #d9d2c5 url('/paper.webp') center / cover no-repeat;
+}
+
+.container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.header {
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  background: url('./assets/brush-line.svg') bottom / 100% 12px no-repeat;
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-brush);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--seal);
+  border: 2px solid var(--seal);
+  padding: 2px 8px 0;
+  border-radius: 3px 6px 2px 7px;
+  margin-bottom: 8px;
+}
+
+.header h1 {
+  margin: 0;
+  font-family: var(--font-brush);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status-pill {
+  padding: 0 10px 0 0;
+}
+
+.status-pill strong {
+  color: var(--ink);
+}
+
+.card {
+  border: 12px solid transparent;
+  border-image: url('./assets/brush-frame.svg') 24 stretch;
+  padding: 10px;
+  margin-bottom: 16px;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-brush);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.field-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field input {
+  width: 100%;
+  background: transparent url('./assets/brush-line.svg') bottom / 100% 7px no-repeat;
+  border: none;
+  border-radius: 0;
+  padding: 8px 4px 12px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+}
+
+.field input:focus {
+  outline: none;
+  background-color: var(--wash);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.extra-slot-row {
+  margin-bottom: 12px;
+}
+
+.plus-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 48% 52% 45% 55% / 52% 46% 54% 48%;
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-brush);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plus-btn:hover {
+  background: var(--wash);
+}
+
+.extra-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close-extra-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.close-extra-btn:hover {
+  color: var(--ink);
+}
+
+
+/* 관찰실 (일러스트 영역) */
+.chamber-card {
+  padding: 6px;
+}
+
+.chamber {
+  position: relative;
+  min-height: 220px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease;
+}
+
+.chamber-flash {
+  box-shadow: inset 0 0 48px rgba(28, 26, 23, 0.4);
+}
+
+.chamber-hud {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-brush);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  white-space: nowrap;
+}
+
+.chamber-state {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.chamber-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 28px 0;
+}
+
+.chamber-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chamber-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.future-row {
+  padding-top: 18px;
+  background: url('./assets/brush-line.svg') top / 100% 8px no-repeat;
+}
+
+.mouse-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(200px, calc(50% - 7px));
+}
+
+
+
+.mouse-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-brush);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 45% 55% 50% 50%;
+}
+
+.dot-present {
+  background: var(--ink);
+}
+
+.dot-gray {
+  border: 1.5px solid var(--muted);
+}
+
+.dot-future {
+  background: var(--seal);
+}
+
+.mouse-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  /* 쥐의 흰 면에 종이결이 비쳐 먹으로 그린 것처럼 보인다 */
+  mix-blend-mode: multiply;
+}
+
+.is-deactivated .mouse-tag {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mouse-status {
+  font-size: 0.82em;
+}
+
+/* 좁은 화면에서 두 이름표가 붙지 않게 한다 */
+@media (max-width: 420px) {
+  .is-deactivated .mouse-tag {
+    gap: 4px;
+    font-size: 15px;
+  }
+}
+
+.is-deactivated .mouse-img {
+  opacity: 0.32;
+}
+
+.future-mouse .mouse-tag {
+  color: var(--seal);
+}
+
+.chamber-item-badge {
+  margin-top: 10px;
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--seal);
+  border: 1.5px solid var(--seal);
+  padding: 2px 8px;
+  border-radius: 3px 7px 4px 6px;
+}
+
+.error {
+  color: var(--seal);
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.btn {
+  width: 100%;
+  padding: 15px 12px 11px;
+  border: none;
+  background: url('./assets/brush-stroke.svg') center / 100% 100% no-repeat;
+  color: #f1ebdd;
+  font-family: var(--font-brush);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: none;
+  border: 10px solid transparent;
+  border-image: url('./assets/brush-frame.svg') 24 stretch;
+  padding: 4px;
+  color: var(--ink);
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.result-box {
+  border-left: 3px solid var(--ink);
+  padding-left: 12px;
+  margin-top: 8px;
+}
+
+.result-box.anomaly {
+  border-left-color: var(--seal);
+}
+
+.step {
+  margin-bottom: 12px;
+}
+
+.step:last-child {
+  margin-bottom: 0;
+}
+
+.step-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.result-box.anomaly .step-title {
+  color: var(--seal);
+}
+
+.step p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  background: transparent;
+  border: 1px solid var(--wash);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.history-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
