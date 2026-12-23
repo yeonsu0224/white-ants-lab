@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { ITEMS, RATS, type RatSubject } from './data';
 import { LabChamber } from './LabChamber';
 
+const RETURN_AT_MS = 7800; // 자동 복귀를 시작하는 시점
+const RETURN_MS = 800; // 자동 복귀에 걸리는 시간
+const MANUAL_RETURN_MS = 600;
+const COOLDOWN_MS = 60_000;
+const COOLDOWN_KEY = 'cooldownUntil';
+
 export default function App() {
   const [rat1Code, setRat1Code] = useState('');
   const [rat2Code, setRat2Code] = useState('');
@@ -10,6 +16,11 @@ export default function App() {
   const [error, setError] = useState('');
   const [phase, setPhase] = useState<'idle' | 'sending' | 'arrived' | 'returning'>('idle');
   const [swapped, setSwapped] = useState(false);
+  // 새로고침해도 쿨타임이 유지되도록 끝나는 시각을 저장해 둔다
+  const [cooldownUntil, setCooldownUntil] = useState(
+    () => Number(localStorage.getItem(COOLDOWN_KEY)) || 0,
+  );
+  const [now, setNow] = useState(() => Date.now());
 
   const timerRef = useRef<number[]>([]);
 
@@ -19,6 +30,22 @@ export default function App() {
   };
 
   useEffect(() => () => clearTimers(), []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= cooldownUntil) window.clearInterval(id);
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [cooldownUntil]);
+
+  // 복귀가 끝나는 시점부터 쿨타임을 센다
+  const startCooldown = (returnsInMs: number) => {
+    const until = Date.now() + returnsInMs + COOLDOWN_MS;
+    localStorage.setItem(COOLDOWN_KEY, String(until));
+    setCooldownUntil(until);
+    setNow(Date.now());
+  };
 
   // 입력된 유효한 실험체 목록 (실시간으로 관찰실에 배치됨)
   const activeRats: RatSubject[] = [];
@@ -32,6 +59,7 @@ export default function App() {
   const handleSendFromFuture = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (Date.now() < cooldownUntil) return;
 
     const c1 = rat1Code.trim();
     const c2 = rat2Code.trim();
@@ -60,6 +88,7 @@ export default function App() {
     const willSwap = Boolean(c2 && RATS[c2] && activeItem?.isMetal);
     setSwapped(willSwap);
     setPhase('sending');
+    startCooldown(RETURN_AT_MS + RETURN_MS);
 
     const t1 = window.setTimeout(() => {
       setPhase('arrived');
@@ -67,12 +96,12 @@ export default function App() {
 
     const t2 = window.setTimeout(() => {
       setPhase('returning');
-    }, 7800);
+    }, RETURN_AT_MS);
 
     const t3 = window.setTimeout(() => {
       setPhase('idle');
       setSwapped(false);
-    }, 8600);
+    }, RETURN_AT_MS + RETURN_MS);
 
     timerRef.current = [t1, t2, t3];
   };
@@ -80,14 +109,17 @@ export default function App() {
   const handleManualReturn = () => {
     clearTimers();
     setPhase('returning');
+    startCooldown(MANUAL_RETURN_MS);
     const t = window.setTimeout(() => {
       setPhase('idle');
       setSwapped(false);
-    }, 600);
+    }, MANUAL_RETURN_MS);
     timerRef.current = [t];
   };
 
   const isBusy = phase !== 'idle';
+  const cooldownSeconds = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  const isCoolingDown = !isBusy && cooldownSeconds > 0;
 
   return (
     <div className="container">
@@ -191,12 +223,18 @@ export default function App() {
               지금 복귀시키기
             </button>
           ) : (
-            <button className="btn" type="submit" disabled={isBusy || activeRats.length === 0}>
+            <button
+              className="btn"
+              type="submit"
+              disabled={isBusy || isCoolingDown || activeRats.length === 0}
+            >
               {phase === 'sending'
                 ? '전송 중...'
                 : phase === 'returning'
                   ? '복귀 중...'
-                  : '미래에서 보내기'}
+                  : isCoolingDown
+                    ? `재가동 대기 ${cooldownSeconds}초`
+                    : '미래에서 보내기'}
             </button>
           )}
         </form>
